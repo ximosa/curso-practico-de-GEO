@@ -1,0 +1,393 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import CourseSidebar from '../../../components/CourseSidebar.astro';
+import { getAllLessonsFlat, modulePromptIds } from '../../../data/course';
+import { promptLibrary } from '../../../data/resources';
+import { officialSources } from '../../../data/commercial';
+import { withBase, getCanonicalUrl, externalLinkProps } from '../../../utils/url';
+
+export function getStaticPaths() {
+  const flat = getAllLessonsFlat();
+  return flat.map((entry) => ({
+    params: {
+      slug: entry.mod.slug,
+      lesson: entry.lessonSlug,
+    },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { mod, lesson, prev, next, globalIndex } = entry;
+
+const relatedPromptIds = modulePromptIds[mod.slug] || [];
+const relatedPrompts = promptLibrary.filter((p) => relatedPromptIds.includes(p.id));
+const moduleExternalRefs = officialSources.slice(0, 3);
+
+const lessonJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'LearningResource',
+    name: `${lesson.number}. ${lesson.title}`,
+    description: lesson.summary,
+    inLanguage: 'es-ES',
+    isAccessibleForFree: true,
+    timeRequired: `PT${lesson.durationMin}M`,
+    educationalLevel: 'Beginner',
+    provider: {
+      '@type': 'Organization',
+      name: 'Webgae',
+      url: 'https://webgae.com/',
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: getCanonicalUrl(Astro.site, withBase('/')) },
+      { '@type': 'ListItem', position: 2, name: `Módulo ${mod.number}`, item: getCanonicalUrl(Astro.site, withBase(`/modulos/${mod.slug}/`)) },
+      { '@type': 'ListItem', position: 3, name: `Lección ${lesson.number}`, item: getCanonicalUrl(Astro.site, withBase(entry.url)) },
+    ],
+  },
+];
+
+const rawScript = `Lección ${lesson.number} (${lesson.durationMin} min) — ${lesson.title}
+
+GANCHO DE APERTURA:
+"${lesson.scriptHook}"
+
+DESARROLLO:
+${lesson.scriptPoints.map((p, i) => `${i + 1}. ${p}`).join('\n')}
+
+DEMO EN PANTALLA:
+${lesson.screenDemo}
+
+ERROR HABITUAL A EVITAR:
+${lesson.commonMistake}
+
+ACCIÓN INMEDIATA:
+${lesson.closingAction}
+
+HERRAMIENTAS: ${lesson.tools.join(', ')}`;
+---
+
+<BaseLayout
+  title={`Lección ${lesson.number}: ${lesson.title} — Webgae GEO`}
+  description={lesson.summary}
+  activePath={`/modulos/${mod.slug}`}
+  ogType="article"
+  jsonLd={lessonJsonLd}
+>
+  <div class="max-w-7xl mx-auto px-6 py-10 lg:py-12">
+    <div class="grid gap-8 lg:grid-cols-12 items-start">
+      <!-- Sidebar navigation -->
+      <div class="lg:col-span-3">
+        <CourseSidebar currentModSlug={mod.slug} currentLessonId={lesson.id} />
+      </div>
+
+      <!-- Main lesson content -->
+      <article class="lg:col-span-9 space-y-10 min-w-0">
+        <!-- Breadcrumbs -->
+        <nav aria-label="Migas de pan" class="text-xs text-ink-subtle flex flex-wrap items-center gap-2">
+          <a href={withBase('/')} class="hover:text-ink transition-colors">Inicio</a>
+          <span aria-hidden="true">/</span>
+          <a href={withBase(`/modulos/${mod.slug}/`)} class="hover:text-ink transition-colors">
+            Módulo {mod.number}: {mod.shortTitle}
+          </a>
+          <span aria-hidden="true">/</span>
+          <span class="text-ink font-medium">Lección {lesson.number}</span>
+        </nav>
+
+        <!-- Lesson header -->
+        <header class="space-y-4 pb-8 border-b border-border">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <p class="text-sm font-medium text-accent tabular-nums">
+              Lección {lesson.number} ({globalIndex} de 27) · {lesson.durationMin} min estimados
+            </p>
+            <button
+              type="button"
+              id="lesson-complete-toggle"
+              data-lesson-id={lesson.id}
+              aria-pressed="false"
+              class="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-md border border-border-strong bg-surface text-ink hover:bg-surface-subtle transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <span id="lesson-complete-symbol" aria-hidden="true">○</span>
+              <span id="lesson-complete-text">Marcar como completada</span>
+            </button>
+          </div>
+          <h1 class="text-[clamp(1.85rem,3.2vw,2.6rem)] font-bold leading-[1.12] text-ink">
+            {lesson.title}
+          </h1>
+          <p class="text-base text-ink-muted leading-relaxed prose-measure">
+            {lesson.summary}
+          </p>
+        </header>
+
+        <!-- Video slot (only renders iframe when videoUrl is provided) -->
+        {lesson.videoUrl ? (
+          <section aria-label="Vídeo de la lección" class="aspect-video w-full rounded-lg overflow-hidden border border-border bg-surface-subtle">
+            <iframe
+              src={lesson.videoUrl}
+              title={`Vídeo: ${lesson.title}`}
+              loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen
+              class="w-full h-full border-0"
+            ></iframe>
+          </section>
+        ) : (
+          <div class="p-4 rounded-lg bg-surface-subtle border border-border text-xs text-ink-muted flex flex-wrap items-center justify-between gap-3">
+            <span>
+              Formato actual: <strong class="text-ink">lección escrita y guion listo para grabar</strong>. El vídeo de esta clase se añadirá aquí cuando esté publicado.
+            </span>
+            <button
+              type="button"
+              id="copy-lesson-script-btn"
+              class="px-3 py-1.5 font-semibold text-ink bg-surface border border-border-strong rounded-md hover:bg-canvas transition-colors cursor-pointer whitespace-nowrap"
+            >
+              Copiar guion
+            </button>
+          </div>
+        )}
+
+        <!-- Main teaching content -->
+        <section class="space-y-8 prose-measure">
+          <div class="space-y-2.5">
+            <h2 class="text-xl font-bold text-ink">Introducción</h2>
+            <p class="text-base text-ink leading-relaxed p-5 rounded-lg bg-surface border border-border italic">
+              «{lesson.scriptHook}»
+            </p>
+          </div>
+
+          <div class="space-y-3">
+            <h2 class="text-xl font-bold text-ink">Contenido clave de la lección</h2>
+            <ol class="space-y-3.5 text-sm sm:text-base text-ink-muted leading-relaxed list-decimal pl-5">
+              {lesson.scriptPoints.map((point) => (
+                <li class="text-ink">{point}</li>
+              ))}
+            </ol>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div class="p-5 rounded-lg bg-surface border border-border space-y-1.5">
+              <h3 class="text-sm font-bold text-ink font-sans">Demostración práctica en pantalla</h3>
+              <p class="text-sm text-ink-muted leading-relaxed">{lesson.screenDemo}</p>
+            </div>
+            <div class="p-5 rounded-lg bg-warning-soft border border-amber-200 dark:border-amber-500/30 space-y-1.5">
+              <h3 class="text-sm font-bold text-warning font-sans">Error habitual que evitar</h3>
+              <p class="text-sm text-ink leading-relaxed">{lesson.commonMistake}</p>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-lg bg-surface border border-border space-y-2">
+            <h2 class="text-lg font-bold text-ink">Ejemplo práctico del módulo</h2>
+            <p class="text-sm font-semibold text-accent">{mod.smeExample.business}</p>
+            <p class="text-sm text-ink-muted leading-relaxed">{mod.smeExample.detail}</p>
+          </div>
+        </section>
+
+        <!-- Copyable prompts related to this module -->
+        {relatedPrompts.length > 0 && (
+          <section class="space-y-4">
+            <div class="flex items-baseline justify-between gap-4">
+              <h2 class="text-xl font-bold text-ink">Prompt útil para esta lección</h2>
+              <a href={withBase('/recursos/#prompts')} class="text-xs font-semibold text-accent hover:underline underline-offset-4">
+                Ver los 9 prompts
+              </a>
+            </div>
+            <div class="p-5 rounded-lg bg-surface border border-border space-y-3">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 class="text-base font-bold text-ink font-sans">
+                  Prompt {relatedPrompts[0].number}: {relatedPrompts[0].title}
+                </h3>
+                <button
+                  type="button"
+                  data-copy-prompt-inline={relatedPrompts[0].id}
+                  class="px-3 py-1.5 text-xs font-semibold text-ink bg-canvas border border-border-strong rounded-md hover:bg-surface-subtle transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  Copiar prompt
+                </button>
+              </div>
+              <pre
+                id={`inline-prompt-${relatedPrompts[0].id}`}
+                class="p-4 rounded-md bg-canvas border border-border text-xs font-mono text-ink leading-relaxed whitespace-pre-wrap overflow-auto max-h-60"
+              >{relatedPrompts[0].template}</pre>
+            </div>
+          </section>
+        )}
+
+        <!-- Summary & Exercise -->
+        <section class="p-6 sm:p-8 rounded-lg bg-accent-soft border border-accent-border space-y-5">
+          <div class="space-y-1.5">
+            <h2 class="text-xl font-bold text-ink">Resumen y acción inmediata</h2>
+            <p class="text-sm text-ink leading-relaxed">
+              <strong class="font-semibold">Al terminar esta lección:</strong> {lesson.closingAction}
+            </p>
+          </div>
+          <div class="pt-4 border-t border-accent-border space-y-2">
+            <h3 class="text-sm font-bold text-ink font-sans">Ejercicio del módulo: {mod.exercise.title}</h3>
+            <p class="text-xs text-ink-muted">
+              Entregable: {mod.deliverable} · Tiempo estimado: {mod.exercise.estimatedTime}
+            </p>
+            <a
+              href={withBase(`/modulos/${mod.slug}/`)}
+              class="inline-block text-xs font-semibold text-accent hover:underline underline-offset-4 pt-1"
+            >
+              Ver todos los pasos del ejercicio del módulo {mod.number}
+            </a>
+          </div>
+        </section>
+
+        <!-- Resources & external links -->
+        <section class="grid gap-6 sm:grid-cols-2 pt-2">
+          <div class="p-5 rounded-lg bg-surface border border-border space-y-2">
+            <h2 class="text-sm font-bold text-ink font-sans">Herramientas utilizadas</h2>
+            <p class="text-sm text-ink-muted leading-relaxed">
+              {lesson.tools.join(' · ')}
+            </p>
+          </div>
+          <div class="p-5 rounded-lg bg-surface border border-border space-y-2">
+            <h2 class="text-sm font-bold text-ink font-sans">Documentación oficial recomendada</h2>
+            <ul class="space-y-1.5 text-sm">
+              {moduleExternalRefs.map((ref) => (
+                <li>
+                  <a href={ref.url} {...externalLinkProps} class="text-accent hover:underline underline-offset-4">
+                    {ref.entity}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <!-- Lesson prev / next navigation -->
+        <nav aria-label="Navegación entre lecciones" class="pt-8 border-t border-border flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 no-print">
+          {prev ? (
+            <a
+              href={withBase(prev.url)}
+              class="p-4 rounded-lg border border-border bg-surface hover:border-border-strong transition-colors flex flex-col gap-1 sm:max-w-xs"
+            >
+              <span class="text-xs text-ink-subtle">Lección anterior</span>
+              <span class="text-sm font-semibold text-ink">{prev.lesson.number}. {prev.lesson.title}</span>
+            </a>
+          ) : (
+            <a
+              href={withBase('/#programa')}
+              class="p-4 rounded-lg border border-border bg-surface hover:border-border-strong transition-colors flex flex-col gap-1 sm:max-w-xs"
+            >
+              <span class="text-xs text-ink-subtle">Inicio del curso</span>
+              <span class="text-sm font-semibold text-ink">Volver al índice del curso</span>
+            </a>
+          )}
+
+          {next ? (
+            <a
+              href={withBase(next.url)}
+              class="p-4 rounded-lg border border-accent bg-accent text-white hover:bg-accent-hover transition-colors flex flex-col gap-1 sm:text-right sm:max-w-xs"
+            >
+              <span class="text-xs text-white/80">Siguiente lección</span>
+              <span class="text-sm font-semibold">{next.lesson.number}. {next.lesson.title}</span>
+            </a>
+          ) : (
+            <a
+              href={withBase('/recursos/')}
+              class="p-4 rounded-lg border border-accent bg-accent text-white hover:bg-accent-hover transition-colors flex flex-col gap-1 sm:text-right sm:max-w-xs"
+            >
+              <span class="text-xs text-white/80">Curso completado</span>
+              <span class="text-sm font-semibold">Ir a Recursos y Cuaderno GEO</span>
+            </a>
+          )}
+        </nav>
+
+        <textarea class="sr-only" id="lesson-raw-script" readonly>{rawScript}</textarea>
+      </article>
+    </div>
+  </div>
+
+  <script is:inline define:vars={{ currentLessonId: lesson.id }}>
+    (function () {
+      const STORAGE_KEY = 'webgae_geo_lessons_done';
+      function loadDone() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+      function saveDone(arr) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+        } catch {}
+      }
+
+      const btn = document.getElementById('lesson-complete-toggle');
+      const symbol = document.getElementById('lesson-complete-symbol');
+      const text = document.getElementById('lesson-complete-text');
+
+      function renderCompleteState() {
+        const isDone = loadDone().includes(currentLessonId);
+        if (!btn || !symbol || !text) return;
+        btn.setAttribute('aria-pressed', String(isDone));
+        if (isDone) {
+          symbol.textContent = '✓';
+          text.textContent = 'Lección completada';
+          btn.classList.add('bg-success-soft', 'text-success', 'border-green-300');
+          btn.classList.remove('bg-surface', 'text-ink', 'border-border-strong');
+        } else {
+          symbol.textContent = '○';
+          text.textContent = 'Marcar como completada';
+          btn.classList.remove('bg-success-soft', 'text-success', 'border-green-300');
+          btn.classList.add('bg-surface', 'text-ink', 'border-border-strong');
+        }
+      }
+
+      btn?.addEventListener('click', () => {
+        let done = loadDone();
+        if (done.includes(currentLessonId)) {
+          done = done.filter((id) => id !== currentLessonId);
+        } else {
+          done.push(currentLessonId);
+        }
+        saveDone(done);
+        renderCompleteState();
+        window.dispatchEvent(new CustomEvent('webgae-progress-updated'));
+      });
+
+      window.addEventListener('webgae-progress-updated', renderCompleteState);
+      renderCompleteState();
+
+      // Copy script
+      const copyScriptBtn = document.getElementById('copy-lesson-script-btn');
+      copyScriptBtn?.addEventListener('click', async () => {
+        const raw = document.getElementById('lesson-raw-script');
+        if (!raw) return;
+        const prev = copyScriptBtn.textContent;
+        try {
+          await navigator.clipboard.writeText(raw.value);
+          copyScriptBtn.textContent = 'Guion copiado';
+        } catch {
+          copyScriptBtn.textContent = 'No se pudo copiar';
+        }
+        setTimeout(() => { copyScriptBtn.textContent = prev; }, 1800);
+      });
+
+      // Copy inline prompt
+      document.querySelectorAll('[data-copy-prompt-inline]').forEach((pBtn) => {
+        pBtn.addEventListener('click', async () => {
+          const id = pBtn.getAttribute('data-copy-prompt-inline');
+          const pre = document.getElementById(`inline-prompt-${id}`);
+          if (!pre) return;
+          const prev = pBtn.textContent;
+          try {
+            await navigator.clipboard.writeText(pre.textContent || '');
+            pBtn.textContent = 'Prompt copiado';
+          } catch {
+            pBtn.textContent = 'Selecciona y copia';
+          }
+          setTimeout(() => { pBtn.textContent = prev; }, 1800);
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

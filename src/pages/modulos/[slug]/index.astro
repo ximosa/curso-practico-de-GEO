@@ -1,0 +1,288 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import CourseSidebar from '../../../components/CourseSidebar.astro';
+import { modules, getLessonUrl } from '../../../data/course';
+import { downloadableResources } from '../../../data/downloads';
+import { withBase, getCanonicalUrl } from '../../../utils/url';
+
+export function getStaticPaths() {
+  return modules.map((mod, index) => ({
+    params: { slug: mod.slug },
+    props: {
+      mod,
+      prevMod: index > 0 ? modules[index - 1] : null,
+      nextMod: index < modules.length - 1 ? modules[index + 1] : null,
+    },
+  }));
+}
+
+const { mod, prevMod, nextMod } = Astro.props;
+const relatedDownloads = downloadableResources.filter((d) =>
+  d.relatedModules.includes(mod.slug)
+);
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: 'Inicio',
+      item: getCanonicalUrl(Astro.site, withBase('/')),
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: `Módulo ${mod.number}: ${mod.shortTitle}`,
+      item: getCanonicalUrl(Astro.site, withBase(`/modulos/${mod.slug}/`)),
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title={`Módulo ${mod.number}: ${mod.shortTitle} — Webgae GEO`}
+  description={mod.objective}
+  activePath={`/modulos/${mod.slug}`}
+  jsonLd={breadcrumbJsonLd}
+>
+  <div class="max-w-7xl mx-auto px-6 py-10 lg:py-12">
+    <div class="grid gap-8 lg:grid-cols-12 items-start">
+      <!-- Sidebar navigation -->
+      <div class="lg:col-span-3">
+        <CourseSidebar currentModSlug={mod.slug} />
+      </div>
+
+      <!-- Main module content -->
+      <div class="lg:col-span-9 space-y-10 min-w-0">
+        <!-- Breadcrumbs -->
+        <nav aria-label="Migas de pan" class="text-xs text-ink-subtle flex flex-wrap items-center gap-2">
+          <a href={withBase('/')} class="hover:text-ink transition-colors">Inicio</a>
+          <span aria-hidden="true">/</span>
+          <a href={withBase('/#programa')} class="hover:text-ink transition-colors">Programa</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-ink font-medium">Módulo {mod.number}</span>
+        </nav>
+
+        <!-- Header block -->
+        <header class="space-y-4 pb-8 border-b border-border">
+          <p class="text-sm font-medium text-accent tabular-nums">
+            Módulo {mod.number} de 07 · {mod.lessons.length} lecciones · {mod.durationMin} minutos
+          </p>
+          <h1 class="text-[clamp(1.9rem,3.4vw,2.75rem)] font-bold leading-[1.12] text-ink">
+            {mod.title}
+          </h1>
+          <p class="text-base text-ink-muted leading-relaxed prose-measure">
+            {mod.objective}
+          </p>
+
+          <div class="pt-2 flex flex-wrap items-center gap-3">
+            <a
+              href={withBase(getLessonUrl(mod.slug, mod.lessons[0]))}
+              class="inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold text-white bg-accent rounded-md hover:bg-accent-hover transition-colors whitespace-nowrap"
+            >
+              Empezar lección {mod.lessons[0].number}
+            </a>
+            <span id="mod-page-progress" class="font-mono text-xs text-ink-subtle tabular-nums">
+              0 / {mod.lessons.length} completadas
+            </span>
+          </div>
+        </header>
+
+        <!-- Lessons list with direct links to individual lesson pages -->
+        <section class="space-y-4">
+          <h2 class="text-xl font-bold text-ink">Lecciones de este módulo</h2>
+          <div class="divide-y divide-border border border-border rounded-lg bg-surface overflow-hidden">
+            {mod.lessons.map((lesson) => (
+              <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-canvas/60 transition-colors">
+                <div class="flex items-start gap-3.5 min-w-0">
+                  <input
+                    type="checkbox"
+                    data-lesson-check={lesson.id}
+                    aria-label={`Marcar lección ${lesson.number} como completada`}
+                    class="mt-1 w-4 h-4 accent-[#1e40af] rounded shrink-0 cursor-pointer"
+                  />
+                  <div class="space-y-1 min-w-0">
+                    <div class="flex flex-wrap items-baseline gap-2">
+                      <span class="font-mono text-xs text-ink-subtle tabular-nums">Lección {lesson.number}</span>
+                      <span class="text-ink-subtle text-xs" aria-hidden="true">·</span>
+                      <span class="font-mono text-xs text-ink-subtle tabular-nums">{lesson.durationMin} min</span>
+                    </div>
+                    <h3 class="text-base font-bold text-ink leading-snug">
+                      <a href={withBase(getLessonUrl(mod.slug, lesson))} class="hover:text-accent transition-colors">
+                        {lesson.title}
+                      </a>
+                    </h3>
+                    <p class="text-xs text-ink-muted leading-relaxed">{lesson.summary}</p>
+                  </div>
+                </div>
+
+                <a
+                  href={withBase(getLessonUrl(mod.slug, lesson))}
+                  class="inline-flex items-center justify-center px-3.5 py-2 text-xs font-semibold text-ink bg-canvas border border-border-strong rounded-md hover:bg-surface-subtle transition-colors whitespace-nowrap shrink-0"
+                >
+                  Abrir lección
+                </a>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <!-- Example & tools grid -->
+        <section class="grid gap-6 md:grid-cols-2">
+          <div class="p-6 rounded-lg bg-surface border border-border space-y-2">
+            <h2 class="text-base font-bold text-ink font-sans">Ejemplo aplicado en España</h2>
+            <p class="text-sm font-semibold text-accent">{mod.smeExample.business}</p>
+            <p class="text-sm text-ink-muted leading-relaxed">{mod.smeExample.detail}</p>
+          </div>
+
+          <div class="p-6 rounded-lg bg-surface border border-border space-y-3">
+            <h2 class="text-base font-bold text-ink font-sans">Herramientas necesarias</h2>
+            <ul class="divide-y divide-border text-sm">
+              {mod.tools.map((tool) => (
+                <li class="py-2.5 first:pt-0 last:pb-0 space-y-0.5">
+                  <div class="flex items-baseline justify-between gap-2">
+                    <span class="font-semibold text-ink">{tool.name}</span>
+                    <span class="text-xs text-ink-subtle shrink-0">{tool.cost}</span>
+                  </div>
+                  <p class="text-xs text-ink-muted leading-relaxed">{tool.purpose}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <!-- Practical exercise & deliverable -->
+        <section class="p-6 sm:p-8 rounded-lg bg-accent-soft border border-accent-border space-y-4">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 class="text-xl font-bold text-ink">Ejercicio práctico y entregable</h2>
+            <span class="text-xs font-mono text-accent tabular-nums">Tiempo estimado: {mod.exercise.estimatedTime}</span>
+          </div>
+          <h3 class="text-base font-semibold text-ink font-sans">{mod.exercise.title}</h3>
+          <ol class="space-y-2 text-sm text-ink leading-relaxed list-decimal pl-5">
+            {mod.exercise.steps.map((step) => (
+              <li>{step}</li>
+            ))}
+          </ol>
+          <p class="text-xs text-ink-muted pt-3 border-t border-accent-border">
+            <strong class="text-ink">Entregable del módulo:</strong> {mod.deliverable}
+          </p>
+        </section>
+
+        <!-- Related downloadable materials -->
+        {relatedDownloads.length > 0 && (
+          <section class="space-y-4">
+            <div class="flex items-baseline justify-between gap-4">
+              <h2 class="text-xl font-bold text-ink">Materiales descargables de este módulo</h2>
+              <a href={withBase('/recursos/#descargas')} class="text-xs font-semibold text-accent hover:underline underline-offset-4">
+                Ver todos
+              </a>
+            </div>
+            <div class="grid gap-4 sm:grid-cols-2">
+              {relatedDownloads.map((dl) => (
+                <div class="p-5 rounded-lg bg-surface border border-border flex flex-col justify-between gap-4">
+                  <div class="space-y-1">
+                    <div class="text-xs text-ink-subtle">{dl.category} · {dl.format}</div>
+                    <h3 class="text-sm font-bold text-ink font-sans leading-snug">{dl.title}</h3>
+                    <p class="text-xs text-ink-muted leading-relaxed">{dl.description}</p>
+                  </div>
+                  <a
+                    href={withBase(dl.filePath)}
+                    download={dl.fileName}
+                    class="inline-flex items-center justify-center px-3.5 py-2 text-xs font-semibold text-ink bg-canvas border border-border-strong rounded-md hover:bg-surface-subtle transition-colors whitespace-nowrap self-start"
+                  >
+                    Descargar PDF
+                  </a>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <!-- Previous / Next module navigation -->
+        <nav aria-label="Navegación entre módulos" class="pt-8 border-t border-border flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+          {prevMod ? (
+            <a
+              href={withBase(`/modulos/${prevMod.slug}/`)}
+              class="p-4 rounded-lg border border-border bg-surface hover:border-border-strong transition-colors flex flex-col gap-1 sm:max-w-xs"
+            >
+              <span class="text-xs text-ink-subtle">Módulo anterior</span>
+              <span class="text-sm font-semibold text-ink">{prevMod.number}. {prevMod.shortTitle}</span>
+            </a>
+          ) : (
+            <a
+              href={withBase('/#programa')}
+              class="p-4 rounded-lg border border-border bg-surface hover:border-border-strong transition-colors flex flex-col gap-1 sm:max-w-xs"
+            >
+              <span class="text-xs text-ink-subtle">Volver</span>
+              <span class="text-sm font-semibold text-ink">Índice completo del curso</span>
+            </a>
+          )}
+
+          {nextMod ? (
+            <a
+              href={withBase(`/modulos/${nextMod.slug}/`)}
+              class="p-4 rounded-lg border border-accent bg-accent-soft hover:opacity-90 transition-opacity flex flex-col gap-1 sm:text-right sm:max-w-xs"
+            >
+              <span class="text-xs text-accent">Siguiente módulo</span>
+              <span class="text-sm font-semibold text-ink">{nextMod.number}. {nextMod.shortTitle}</span>
+            </a>
+          ) : (
+            <a
+              href={withBase('/recursos/')}
+              class="p-4 rounded-lg border border-accent bg-accent-soft hover:opacity-90 transition-opacity flex flex-col gap-1 sm:text-right sm:max-w-xs"
+            >
+              <span class="text-xs text-accent">Último paso</span>
+              <span class="text-sm font-semibold text-ink">Ir a recursos y Cuaderno GEO</span>
+            </a>
+          )}
+        </nav>
+      </div>
+    </div>
+  </div>
+
+  <script is:inline define:vars={{ moduleLessonIds: mod.lessons.map((l) => l.id) }}>
+    (function () {
+      const STORAGE_KEY = 'webgae_geo_lessons_done';
+      function loadDone() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+      function saveDone(arr) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+        } catch {}
+      }
+      function syncModuleChecks() {
+        const done = loadDone();
+        document.querySelectorAll('[data-lesson-check]').forEach((cb) => {
+          const id = cb.getAttribute('data-lesson-check');
+          cb.checked = done.includes(id);
+        });
+        const count = moduleLessonIds.filter((id) => done.includes(id)).length;
+        const label = document.getElementById('mod-page-progress');
+        if (label) label.textContent = `${count} / ${moduleLessonIds.length} completadas`;
+      }
+
+      document.querySelectorAll('[data-lesson-check]').forEach((cb) => {
+        cb.addEventListener('change', () => {
+          const id = cb.getAttribute('data-lesson-check');
+          let done = loadDone();
+          if (cb.checked && !done.includes(id)) done.push(id);
+          if (!cb.checked) done = done.filter((x) => x !== id);
+          saveDone(done);
+          syncModuleChecks();
+          window.dispatchEvent(new CustomEvent('webgae-progress-updated'));
+        });
+      });
+
+      window.addEventListener('webgae-progress-updated', syncModuleChecks);
+      syncModuleChecks();
+    })();
+  </script>
+</BaseLayout>

@@ -1,0 +1,338 @@
+---
+import { modules, getLessonUrl, totalLessons } from '../data/course';
+import { withBase } from '../utils/url';
+
+interface Props {
+  currentModSlug: string;
+  currentLessonId?: string;
+}
+
+const { currentModSlug, currentLessonId } = Astro.props;
+
+const searchableLessons = modules.flatMap((mod) =>
+  mod.lessons.map((lesson) => ({
+    id: lesson.id,
+    modNumber: mod.number,
+    modSlug: mod.slug,
+    number: lesson.number,
+    title: lesson.title,
+    summary: lesson.summary,
+    durationMin: lesson.durationMin,
+    url: withBase(getLessonUrl(mod.slug, lesson)),
+  }))
+);
+---
+
+<div class="no-print">
+  <!-- Mobile toggle bar -->
+  <div class="lg:hidden mb-6 flex items-center justify-between gap-3">
+    <button
+      type="button"
+      id="sidebar-mobile-toggle"
+      aria-expanded="false"
+      aria-controls="course-sidebar-panel"
+      class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-ink bg-surface border border-border-strong rounded-md hover:bg-surface-subtle transition-colors cursor-pointer"
+    >
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="12" x2="15" y2="12"></line>
+        <line x1="3" y1="18" x2="18" y2="18"></line>
+      </svg>
+      <span>Índice del curso</span>
+    </button>
+    <span id="sidebar-mobile-progress" class="font-mono text-xs text-ink-subtle tabular-nums">
+      0 / {totalLessons}
+    </span>
+  </div>
+
+  <aside
+    id="course-sidebar-panel"
+    aria-label="Índice de módulos y lecciones"
+    class="hidden lg:block p-5 rounded-lg bg-surface border border-border space-y-5 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7.5rem)] lg:overflow-y-auto"
+  >
+    <!-- Global progress summary -->
+    <div class="space-y-2 pb-4 border-b border-border">
+      <div class="flex items-baseline justify-between gap-2">
+        <span class="text-xs font-semibold text-ink-subtle">Progreso del curso</span>
+        <span id="sidebar-progress-pct" class="font-mono text-xs font-medium text-accent tabular-nums">0 %</span>
+      </div>
+      <div class="h-2 w-full bg-surface-subtle rounded-full overflow-hidden">
+        <div id="sidebar-progress-bar" class="h-full bg-accent transition-all duration-200" style="width: 0%"></div>
+      </div>
+      <div class="flex items-center justify-between gap-2 text-xs text-ink-subtle">
+        <span id="sidebar-progress-count" class="tabular-nums">0 / {totalLessons} completadas</span>
+        <button
+          type="button"
+          id="sidebar-reset-trigger"
+          class="text-xs text-ink-subtle hover:text-danger transition-colors cursor-pointer underline underline-offset-2"
+        >
+          Reiniciar
+        </button>
+      </div>
+      <!-- Inline confirmation for reset (no window.confirm) -->
+      <div id="sidebar-reset-confirm" class="hidden pt-2 flex items-center justify-between gap-2 text-xs bg-surface-subtle p-2.5 rounded-md border border-border">
+        <span class="text-ink">¿Borrar progreso?</span>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="sidebar-reset-yes" class="font-semibold text-danger hover:underline cursor-pointer">Sí, borrar</button>
+          <button type="button" id="sidebar-reset-no" class="text-ink-muted hover:text-ink cursor-pointer">Cancelar</button>
+        </div>
+      </div>
+      <p class="text-[11px] leading-snug text-ink-subtle pt-1">
+        Se guarda solo en este navegador; no se sincroniza entre dispositivos.
+      </p>
+    </div>
+
+    <!-- Search lessons -->
+    <div class="space-y-2">
+      <label for="sidebar-lesson-search" class="block text-xs font-semibold text-ink-subtle">Buscar lección</label>
+      <input
+        id="sidebar-lesson-search"
+        type="search"
+        placeholder="Ej. robots.txt, reseñas, GA4..."
+        class="w-full px-3 py-2 text-xs bg-canvas border border-border-strong rounded-md text-ink placeholder:text-ink-subtle"
+      />
+      <div id="sidebar-search-results" class="hidden space-y-1 pt-1"></div>
+    </div>
+
+    <!-- Modules accordion list -->
+    <nav id="sidebar-modules-nav" aria-label="Módulos del curso" class="space-y-1.5">
+      {modules.map((mod) => {
+        const isCurrentMod = mod.slug === currentModSlug;
+        return (
+          <details
+            open={isCurrentMod}
+            data-sidebar-mod={mod.slug}
+            data-mod-lessons={JSON.stringify(mod.lessons.map((l) => l.id))}
+            class="border border-border/80 rounded-md overflow-hidden bg-canvas/50"
+          >
+            <summary class="px-3 py-2.5 flex items-center justify-between gap-2 cursor-pointer list-none select-none hover:bg-surface-subtle transition-colors">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-baseline justify-between gap-2">
+                  <span class={`text-xs font-semibold truncate ${isCurrentMod ? 'text-accent' : 'text-ink'}`}>
+                    {mod.number}. {mod.shortTitle}
+                  </span>
+                  <span
+                    data-mod-status={mod.slug}
+                    class="font-mono text-[11px] text-ink-subtle tabular-nums shrink-0"
+                  >
+                    0/{mod.lessons.length}
+                  </span>
+                </div>
+              </div>
+              <svg class="accordion-chevron w-3.5 h-3.5 text-ink-subtle shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </summary>
+
+            <div class="px-2 pb-2 pt-1 space-y-0.5 border-t border-border/60 bg-surface">
+              <a
+                href={withBase(`/modulos/${mod.slug}/`)}
+                aria-current={isCurrentMod && !currentLessonId ? 'page' : undefined}
+                class={`block px-2 py-1.5 rounded text-xs transition-colors ${
+                  isCurrentMod && !currentLessonId
+                    ? 'bg-accent-soft text-accent font-semibold'
+                    : 'text-ink-subtle hover:text-ink hover:bg-surface-subtle'
+                }`}
+              >
+                Resumen del módulo
+              </a>
+              {mod.lessons.map((lesson) => {
+                const isActiveLesson = lesson.id === currentLessonId;
+                return (
+                  <a
+                    href={withBase(getLessonUrl(mod.slug, lesson))}
+                    aria-current={isActiveLesson ? 'page' : undefined}
+                    data-sidebar-lesson={lesson.id}
+                    class={`flex items-start gap-2 px-2 py-1.5 rounded text-xs transition-colors leading-snug ${
+                      isActiveLesson
+                        ? 'bg-accent-soft text-accent font-semibold'
+                        : 'text-ink-muted hover:text-ink hover:bg-surface-subtle'
+                    }`}
+                  >
+                    <span
+                      data-sidebar-check-icon={lesson.id}
+                      class="font-mono text-[11px] shrink-0 mt-0.5 text-ink-subtle"
+                      aria-hidden="true"
+                    >
+                      ○
+                    </span>
+                    <span class="min-w-0 flex-1">
+                      <span class="font-mono text-[11px] tabular-nums mr-1">{lesson.number}</span>
+                      {lesson.title}
+                    </span>
+                  </a>
+                );
+              })}
+            </div>
+          </details>
+        );
+      })}
+    </nav>
+
+    <div class="pt-3 border-t border-border flex flex-col gap-1.5 text-xs">
+      <a href={withBase('/#programa')} class="text-ink-muted hover:text-ink transition-colors">
+        Volver al índice del curso
+      </a>
+      <a href={withBase('/recursos/')} class="text-ink-muted hover:text-ink transition-colors">
+        Abrir recursos y descargas
+      </a>
+      <a href="https://webgae.com/" target="_blank" rel="noopener noreferrer" class="text-accent font-medium hover:underline underline-offset-4">
+        Webgae.com
+      </a>
+    </div>
+  </aside>
+</div>
+
+<script is:inline define:vars={{ searchableLessons, totalLessons }}>
+  (function () {
+    const STORAGE_KEY = 'webgae_geo_lessons_done';
+
+    function loadDone() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveDone(arr) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+      } catch {}
+    }
+
+    function syncSidebar() {
+      const done = loadDone();
+      const count = searchableLessons.filter((l) => done.includes(l.id)).length;
+      const pct = totalLessons > 0 ? Math.round((count / totalLessons) * 100) : 0;
+
+      const pctEl = document.getElementById('sidebar-progress-pct');
+      const barEl = document.getElementById('sidebar-progress-bar');
+      const countEl = document.getElementById('sidebar-progress-count');
+      const mobileProg = document.getElementById('sidebar-mobile-progress');
+
+      if (pctEl) pctEl.textContent = `${pct} %`;
+      if (barEl) barEl.style.width = `${pct}%`;
+      if (countEl) countEl.textContent = `${count} / ${totalLessons} completadas`;
+      if (mobileProg) mobileProg.textContent = `${count} / ${totalLessons}`;
+
+      document.querySelectorAll('[data-sidebar-check-icon]').forEach((icon) => {
+        const id = icon.getAttribute('data-sidebar-check-icon');
+        if (done.includes(id)) {
+          icon.textContent = '✓';
+          icon.classList.add('text-success');
+          icon.classList.remove('text-ink-subtle');
+        } else {
+          icon.textContent = '○';
+          icon.classList.remove('text-success');
+          icon.classList.add('text-ink-subtle');
+        }
+      });
+
+      document.querySelectorAll('[data-sidebar-mod]').forEach((det) => {
+        const slug = det.getAttribute('data-sidebar-mod');
+        let ids = [];
+        try {
+          ids = JSON.parse(det.getAttribute('data-mod-lessons') || '[]');
+        } catch {}
+        const modDone = ids.filter((id) => done.includes(id)).length;
+        const statusEl = document.querySelector(`[data-mod-status="${slug}"]`);
+        if (statusEl) {
+          if (modDone === ids.length && ids.length > 0) {
+            statusEl.textContent = 'Completado';
+            statusEl.classList.add('text-success');
+            statusEl.classList.remove('text-ink-subtle');
+          } else {
+            statusEl.textContent = `${modDone}/${ids.length}`;
+            statusEl.classList.remove('text-success');
+            statusEl.classList.add('text-ink-subtle');
+          }
+        }
+      });
+    }
+
+    // Listen to custom event dispatched by module / lesson pages
+    window.addEventListener('webgae-progress-updated', syncSidebar);
+    window.addEventListener('storage', syncSidebar);
+    syncSidebar();
+
+    // Mobile drawer toggle
+    const mToggle = document.getElementById('sidebar-mobile-toggle');
+    const panel = document.getElementById('course-sidebar-panel');
+    if (mToggle && panel) {
+      mToggle.addEventListener('click', () => {
+        const hidden = panel.classList.contains('hidden');
+        panel.classList.toggle('hidden', !hidden);
+        mToggle.setAttribute('aria-expanded', String(hidden));
+      });
+    }
+
+    // Reset progress inline confirmation
+    const resetTrigger = document.getElementById('sidebar-reset-trigger');
+    const resetConfirm = document.getElementById('sidebar-reset-confirm');
+    const resetYes = document.getElementById('sidebar-reset-yes');
+    const resetNo = document.getElementById('sidebar-reset-no');
+
+    resetTrigger?.addEventListener('click', () => {
+      resetConfirm?.classList.remove('hidden');
+    });
+    resetNo?.addEventListener('click', () => {
+      resetConfirm?.classList.add('hidden');
+    });
+    resetYes?.addEventListener('click', () => {
+      saveDone([]);
+      resetConfirm?.classList.add('hidden');
+      syncSidebar();
+      window.dispatchEvent(new CustomEvent('webgae-progress-updated'));
+    });
+
+    // Live search across lessons
+    const searchInput = document.getElementById('sidebar-lesson-search');
+    const resultsEl = document.getElementById('sidebar-search-results');
+    const modulesNav = document.getElementById('sidebar-modules-nav');
+
+    function escapeHTML(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    searchInput?.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLowerCase();
+      if (!q) {
+        resultsEl?.classList.add('hidden');
+        if (resultsEl) resultsEl.innerHTML = '';
+        modulesNav?.classList.remove('hidden');
+        return;
+      }
+
+      const matches = searchableLessons.filter(
+        (l) =>
+          l.title.toLowerCase().includes(q) ||
+          l.summary.toLowerCase().includes(q) ||
+          l.number.toLowerCase().includes(q)
+      );
+
+      modulesNav?.classList.add('hidden');
+      resultsEl?.classList.remove('hidden');
+      if (!resultsEl) return;
+
+      if (matches.length === 0) {
+        resultsEl.innerHTML = '<p class="text-xs text-ink-subtle py-2">No se encontraron lecciones con ese término.</p>';
+        return;
+      }
+
+      resultsEl.innerHTML = matches
+        .map(
+          (m) => `
+          <a href="${m.url}" class="block p-2 rounded border border-border bg-canvas hover:border-border-strong transition-colors text-xs space-y-0.5">
+            <div class="font-semibold text-ink">${escapeHTML(m.number)} · ${escapeHTML(m.title)}</div>
+            <div class="text-[11px] text-ink-subtle tabular-nums">Módulo ${escapeHTML(m.modNumber)} · ${m.durationMin} min</div>
+          </a>`
+        )
+        .join('');
+    });
+  })();
+</script>

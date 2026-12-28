@@ -1,0 +1,133 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { risks, officialSources } from '../data/commercial';
+import { withBase, getCanonicalUrl, externalLinkProps } from '../utils/url';
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Inicio', item: getCanonicalUrl(Astro.site, withBase('/')) },
+    { '@type': 'ListItem', position: 2, name: 'Fuentes oficiales y riesgos', item: getCanonicalUrl(Astro.site, withBase('/fuentes/')) },
+  ],
+};
+---
+
+<BaseLayout
+  title="Fuentes oficiales, riesgos y actualización — Webgae GEO"
+  description="Documentación oficial verificada (Google Search Central, OpenAI, Perplexity, Bing Webmaster Tools, Schema.org, GA4) y riesgos clave con mitigaciones prácticas."
+  activePath="/fuentes"
+  jsonLd={breadcrumbJsonLd}
+>
+  <section class="bg-surface border-b border-border">
+    <div class="max-w-7xl mx-auto px-6 py-12 lg:py-16 space-y-5">
+      <nav aria-label="Migas de pan" class="text-xs text-ink-subtle flex flex-wrap items-center gap-2">
+        <a href={withBase('/')} class="hover:text-ink transition-colors">Inicio</a>
+        <span aria-hidden="true">/</span>
+        <span class="text-ink font-medium">Fuentes y riesgos</span>
+      </nav>
+      <p class="text-sm font-medium text-accent">Control de calidad y transparencia</p>
+      <h1 class="text-[clamp(2rem,3.6vw,3rem)] font-bold leading-[1.1] text-ink max-w-3xl">
+        Fuentes oficiales, criterios verificados y riesgos a evitar
+      </h1>
+      <p class="text-base text-ink-muted leading-relaxed prose-measure">
+        GEO es un campo en evolución constante. Por eso este curso abierto separa explícitamente los hechos respaldados por documentación oficial de las hipótesis sin garantía, e indica qué partes conviene revisar periódicamente.
+      </p>
+    </div>
+  </section>
+
+  <!-- OFFICIAL SOURCES MATRIX -->
+  <section class="max-w-7xl mx-auto px-6 py-16 border-b border-border space-y-8">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div class="space-y-2 max-w-2xl">
+        <h2 class="text-2xl sm:text-3xl font-bold text-ink">Documentación oficial de referencia</h2>
+        <p class="text-sm text-ink-muted leading-relaxed">
+          Referencias primarias utilizadas para redactar los 7 módulos y las plantillas del curso (revisadas a diciembre de 2026).
+        </p>
+      </div>
+      <a
+        href={withBase('/descargas/fuentes-oficiales-geo-2026.pdf')}
+        download="fuentes-oficiales-geo-2026.pdf"
+        class="inline-flex items-center justify-center px-4 py-2 text-xs font-semibold text-ink bg-surface border border-border-strong rounded-md hover:bg-surface-subtle transition-colors whitespace-nowrap shrink-0"
+      >
+        Descargar índice (.pdf)
+      </a>
+    </div>
+
+    <div class="border border-border rounded-lg overflow-hidden bg-surface">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm min-w-[740px]">
+          <thead class="bg-surface-subtle border-b border-border text-xs font-semibold text-ink-muted">
+            <tr>
+              <th class="p-4">Fuente oficial</th>
+              <th class="p-4">Ámbito</th>
+              <th class="p-4">Criterio verificado en el curso</th>
+              <th class="p-4">Revisión</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border">
+            {officialSources.map((src) => (
+              <tr class="align-top">
+                <td class="p-4 whitespace-nowrap">
+                  <a href={src.url} {...externalLinkProps} class="font-semibold text-accent hover:underline underline-offset-4">
+                    {src.entity}
+                  </a>
+                </td>
+                <td class="p-4 text-xs text-ink font-medium">{src.topic}</td>
+                <td class="p-4 text-xs text-ink-muted leading-relaxed">{src.statusNote}</td>
+                <td class="p-4 text-xs text-ink-subtle whitespace-nowrap">{src.reviewCycle}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- RISKS & MITIGATIONS -->
+  <section class="max-w-7xl mx-auto px-6 py-16 border-b border-border space-y-8">
+    <div class="space-y-2 max-w-2xl">
+      <h2 class="text-2xl sm:text-3xl font-bold text-ink">5 riesgos habituales y cómo evitarlos</h2>
+      <p class="text-sm text-ink-muted leading-relaxed">
+        Escenarios reales que suelen frenar a una pyme al aplicar GEO y la solución práctica que propone el curso.
+      </p>
+    </div>
+
+    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {risks.map((item) => (
+        <article class="p-6 rounded-lg bg-surface border border-border space-y-3">
+          <div class="font-mono text-xs text-ink-subtle tabular-nums">Riesgo {item.number}</div>
+          <h3 class="text-base font-bold text-ink font-sans leading-snug">{item.risk}</h3>
+          <p class="text-xs text-ink-muted leading-relaxed"><strong class="text-ink">Impacto:</strong> {item.impact}</p>
+          <p class="text-xs text-ink leading-relaxed pt-3 border-t border-border"><strong class="text-accent">Solución práctica:</strong> {item.mitigation}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- OPEN ACCESS NEXT STEPS -->
+  <section class="max-w-7xl mx-auto px-6 py-16">
+    <div class="p-8 rounded-lg bg-accent-soft border border-accent-border flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div class="space-y-2 max-w-xl">
+        <h2 class="text-2xl font-bold text-ink">Todo el material está abierto y listo para usar</h2>
+        <p class="text-sm text-ink-muted leading-relaxed">
+          Sin registro, sin formularios y sin coste. Empieza por el diagnóstico inicial o abre directamente las plantillas interactivas.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-3 shrink-0">
+        <a
+          href={withBase('/modulos/modulo-1/')}
+          class="inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold text-white bg-accent rounded-md hover:bg-accent-hover transition-colors whitespace-nowrap"
+        >
+          Ir al Módulo 1
+        </a>
+        <a
+          href={withBase('/recursos/')}
+          class="inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold text-ink bg-surface border border-border-strong rounded-md hover:bg-surface-subtle transition-colors whitespace-nowrap"
+        >
+          Abrir recursos
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

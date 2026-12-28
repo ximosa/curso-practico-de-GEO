@@ -1,0 +1,772 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {
+  auditChecklist,
+  citablePageBlocks,
+  promptLibrary,
+  thirtyDayPlan,
+  initialTrackerEntries,
+} from '../data/resources';
+import {
+  downloadCategories,
+  downloadableResources,
+  pendingResources,
+} from '../data/downloads';
+import { withBase, getCanonicalUrl } from '../utils/url';
+
+const auditCategories = Array.from(new Set(auditChecklist.map((item) => item.category)));
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Inicio', item: getCanonicalUrl(Astro.site, withBase('/')) },
+    { '@type': 'ListItem', position: 2, name: 'Recursos y descargas', item: getCanonicalUrl(Astro.site, withBase('/recursos/')) },
+  ],
+};
+---
+
+<BaseLayout
+  title="Recursos y descargas GEO — Webgae"
+  description="Descarga gratis en PDF la Auditoría GEO (18 comprobaciones), plantilla de página citable, 9 prompts, plan de 30 días y Cuaderno de seguimiento."
+  activePath="/recursos"
+  jsonLd={breadcrumbJsonLd}
+>
+  <section class="bg-surface border-b border-border">
+    <div class="max-w-7xl mx-auto px-6 py-12 lg:py-16 space-y-6">
+      <nav aria-label="Migas de pan" class="text-xs text-ink-subtle flex flex-wrap items-center gap-2">
+        <a href={withBase('/')} class="hover:text-ink transition-colors">Inicio</a>
+        <span aria-hidden="true">/</span>
+        <span class="text-ink font-medium">Recursos y descargas</span>
+      </nav>
+
+      <div class="max-w-3xl space-y-3">
+        <p class="text-sm font-medium text-accent">Materiales descargables e interactivos</p>
+        <h1 class="text-[clamp(2rem,3.6vw,3rem)] font-bold leading-[1.1] text-ink">
+          Tu mesa de trabajo GEO lista para aplicar hoy
+        </h1>
+        <p class="text-base text-ink-muted leading-relaxed">
+          Descarga directamente los documentos en PDF o trabaja aquí mismo con las herramientas interactivas. Todo lo que marques se guarda únicamente en este navegador (no se sincroniza entre dispositivos).
+        </p>
+      </div>
+
+      <nav aria-label="Herramientas de recursos" class="flex flex-wrap gap-2 pt-2">
+        <a href="#descargas" class="px-4 py-2 text-sm font-medium bg-canvas border border-border rounded-md hover:border-border-strong text-ink transition-colors whitespace-nowrap">
+          Descargas directas
+        </a>
+        <a href="#auditoria" class="px-4 py-2 text-sm font-medium bg-canvas border border-border rounded-md hover:border-border-strong text-ink transition-colors whitespace-nowrap">
+          01. Auditoría GEO
+        </a>
+        <a href="#plantilla" class="px-4 py-2 text-sm font-medium bg-canvas border border-border rounded-md hover:border-border-strong text-ink transition-colors whitespace-nowrap">
+          02. Página citable
+        </a>
+        <a href="#prompts" class="px-4 py-2 text-sm font-medium bg-canvas border border-border rounded-md hover:border-border-strong text-ink transition-colors whitespace-nowrap">
+          03. Biblioteca de prompts
+        </a>
+        <a href="#plan" class="px-4 py-2 text-sm font-medium bg-canvas border border-border rounded-md hover:border-border-strong text-ink transition-colors whitespace-nowrap">
+          04. Plan de 30 días
+        </a>
+        <a href="#cuaderno" class="px-4 py-2 text-sm font-medium bg-canvas border border-border rounded-md hover:border-border-strong text-ink transition-colors whitespace-nowrap">
+          05. Cuaderno GEO
+        </a>
+      </nav>
+    </div>
+  </section>
+
+  <!-- DOWNLOADABLE MATERIALS ORGANIZED BY CATEGORY -->
+  <section id="descargas" class="max-w-7xl mx-auto px-6 py-16 scroll-mt-20 border-b border-border space-y-10">
+    <div class="space-y-2 max-w-2xl">
+      <h2 class="text-2xl sm:text-3xl font-bold text-ink">Centro de descargas por categoría</h2>
+      <p class="text-sm text-ink-muted leading-relaxed">
+        Documentos reales en formato PDF listos para descargar, leer o imprimir en cualquier dispositivo.
+      </p>
+    </div>
+
+    <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {downloadCategories.map((category) => {
+        const items = downloadableResources.filter((r) => r.category === category);
+        return (
+          <div class="p-6 rounded-lg bg-surface border border-border flex flex-col gap-4">
+            <h3 class="text-base font-bold text-ink font-sans pb-3 border-b border-border">{category}</h3>
+            <div class="space-y-4 flex-1">
+              {items.map((item) => (
+                <div class="space-y-2">
+                  <div class="text-xs text-ink-subtle">{item.format}</div>
+                  <div class="text-sm font-semibold text-ink leading-snug">{item.title}</div>
+                  <p class="text-xs text-ink-muted leading-relaxed">{item.description}</p>
+                  <a
+                    href={withBase(item.filePath)}
+                    download={item.fileName}
+                    class="inline-flex items-center justify-center px-3.5 py-1.5 text-xs font-semibold text-ink bg-canvas border border-border-strong rounded-md hover:bg-surface-subtle transition-colors whitespace-nowrap"
+                  >
+                    Descargar PDF
+                  </a>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+
+    <!-- Honest pending materials list -->
+    <div class="p-6 rounded-lg bg-surface-subtle border border-border space-y-3">
+      <h3 class="text-sm font-bold text-ink font-sans">Materiales pendientes de producción (no disponibles todavía)</h3>
+      <ul class="grid gap-3 md:grid-cols-2 text-xs text-ink-muted leading-relaxed">
+        {pendingResources.map((p) => (
+          <li class="p-3.5 rounded-md bg-surface border border-border space-y-1">
+            <div class="font-semibold text-ink">{p.title} · <span class="font-normal text-ink-subtle">{p.category}</span></div>
+            <p>{p.reason}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 01. AUDITORÍA GEO -->
+  <section id="auditoria" class="max-w-7xl mx-auto px-6 py-16 scroll-mt-20 border-b border-border">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8">
+      <div class="space-y-2 max-w-2xl">
+        <h2 class="text-2xl sm:text-3xl font-bold text-ink">01. Plantilla de auditoría GEO</h2>
+        <p class="text-sm text-ink-muted leading-relaxed">
+          Checklist de 18 comprobaciones prácticas para fotografiar el punto de partida de tu empresa antes de empezar a optimizar.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-4 shrink-0">
+        <div class="text-right">
+          <div id="audit-progress-text" class="font-display text-xl font-bold text-ink tabular-nums">0 / 18 completadas</div>
+          <div class="text-xs text-ink-subtle">Guardado local en navegador</div>
+        </div>
+        <button
+          type="button"
+          id="export-audit-btn"
+          class="px-4 py-2 text-sm font-semibold text-white bg-accent rounded-md hover:bg-accent-hover transition-colors whitespace-nowrap cursor-pointer"
+        >
+          Exportar mi progreso (.md)
+        </button>
+      </div>
+    </div>
+
+    <div class="h-2 w-full bg-surface-subtle rounded-full overflow-hidden mb-10">
+      <div id="audit-progress-bar" class="h-full bg-accent transition-all duration-200" style="width: 0%"></div>
+    </div>
+
+    <div class="grid gap-6 md:grid-cols-2">
+      {auditCategories.map((category) => {
+        const items = auditChecklist.filter((i) => i.category === category);
+        return (
+          <div class="p-6 rounded-lg bg-surface border border-border space-y-4">
+            <h3 class="text-base font-bold text-ink font-sans pb-3 border-b border-border">{category}</h3>
+            <div class="space-y-4">
+              {items.map((item) => (
+                <label class="flex items-start gap-3 cursor-pointer group">
+                  <input
+                    type="checkbox"
+                    data-audit-id={item.id}
+                    class="mt-1 w-4 h-4 accent-[#1e40af] rounded shrink-0 cursor-pointer"
+                  />
+                  <div class="space-y-0.5 text-sm">
+                    <div class="font-medium text-ink leading-snug group-hover:text-accent transition-colors">
+                      {item.check}
+                    </div>
+                    <div class="text-xs text-ink-muted leading-relaxed">
+                      Prioridad: {item.priority} · {item.whyItMatters}
+                    </div>
+                  </div>
+                </label>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </section>
+
+  <!-- 02. PLANTILLA DE PÁGINA CITABLE -->
+  <section id="plantilla" class="max-w-7xl mx-auto px-6 py-16 scroll-mt-20 border-b border-border">
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8">
+      <div class="space-y-2 max-w-2xl">
+        <h2 class="text-2xl sm:text-3xl font-bold text-ink">02. Plantilla de página citable</h2>
+        <p class="text-sm text-ink-muted leading-relaxed">
+          Estructura reutilizable de 7 bloques diseñada para responder dudas reales con datos verificables. Cambia el sector para ver textos de muestra adaptados.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3 shrink-0">
+        <div role="tablist" aria-label="Elegir ejemplo de sector" class="flex gap-1 p-1 bg-surface-subtle border border-border rounded-lg">
+          <button type="button" role="tab" aria-selected="true" data-citable-tab="dental" class="px-3 py-1.5 text-xs font-medium rounded-md bg-surface text-ink shadow-xs transition-colors whitespace-nowrap cursor-pointer">
+            Clínica dental
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-citable-tab="restaurant" class="px-3 py-1.5 text-xs font-medium rounded-md text-ink-muted hover:text-ink transition-colors whitespace-nowrap cursor-pointer">
+            Restaurante
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-citable-tab="advisory" class="px-3 py-1.5 text-xs font-medium rounded-md text-ink-muted hover:text-ink transition-colors whitespace-nowrap cursor-pointer">
+            Gestoría
+          </button>
+        </div>
+
+        <button
+          type="button"
+          id="copy-citable-btn"
+          class="px-4 py-2 text-sm font-medium text-ink bg-surface border border-border-strong rounded-md hover:bg-surface-subtle transition-colors whitespace-nowrap cursor-pointer"
+        >
+          Copiar plantilla (.md)
+        </button>
+      </div>
+    </div>
+
+    <div class="divide-y divide-border border border-border rounded-lg bg-surface overflow-hidden">
+      {citablePageBlocks.map((block) => (
+        <div class="p-6 grid gap-5 lg:grid-cols-12 items-start">
+          <div class="lg:col-span-5 space-y-1.5">
+            <h3 class="text-base font-bold text-ink font-sans">{block.heading}</h3>
+            <p class="text-xs text-ink-muted leading-relaxed">{block.instruction}</p>
+          </div>
+          <div class="lg:col-span-7">
+            <div class="p-4 rounded-md bg-canvas border border-border text-sm text-ink leading-relaxed">
+              <p data-citable-example="dental">{block.examples.dental}</p>
+              <p data-citable-example="restaurant" class="hidden">{block.examples.restaurant}</p>
+              <p data-citable-example="advisory" class="hidden">{block.examples.advisory}</p>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- 03. BIBLIOTECA DE PROMPTS -->
+  <section id="prompts" class="max-w-7xl mx-auto px-6 py-16 scroll-mt-20 border-b border-border">
+    <div class="space-y-3 max-w-2xl pb-8">
+      <h2 class="text-2xl sm:text-3xl font-bold text-ink">03. Biblioteca de 9 prompts editables</h2>
+      <p class="text-sm text-ink-muted leading-relaxed">
+        Rellena los datos básicos de tu negocio una sola vez y se insertarán automáticamente en todos los prompts compatibles listos para copiar en ChatGPT o Gemini.
+      </p>
+    </div>
+
+    <div class="p-6 rounded-lg bg-surface border border-border mb-8 grid gap-4 sm:grid-cols-3">
+      <div>
+        <label for="var-empresa" class="block text-xs font-semibold text-ink mb-1">Nombre de tu empresa</label>
+        <input id="var-empresa" type="text" placeholder="Ej. Clínica Dental Ruzafa" class="w-full px-3 py-2 text-sm bg-canvas border border-border-strong rounded-md text-ink" />
+      </div>
+      <div>
+        <label for="var-ciudad" class="block text-xs font-semibold text-ink mb-1">Ciudad o zona</label>
+        <input id="var-ciudad" type="text" placeholder="Ej. Valencia" class="w-full px-3 py-2 text-sm bg-canvas border border-border-strong rounded-md text-ink" />
+      </div>
+      <div>
+        <label for="var-servicio" class="block text-xs font-semibold text-ink mb-1">Servicio principal</label>
+        <input id="var-servicio" type="text" placeholder="Ej. implantes dentales" class="w-full px-3 py-2 text-sm bg-canvas border border-border-strong rounded-md text-ink" />
+      </div>
+    </div>
+
+    <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {promptLibrary.map((prompt) => (
+        <article class="flex flex-col p-6 rounded-lg bg-surface border border-border space-y-4">
+          <div class="space-y-1">
+            <div class="font-mono text-xs text-ink-subtle tabular-nums">Prompt {prompt.number}</div>
+            <h3 class="text-lg font-bold text-ink">{prompt.title}</h3>
+            <p class="text-xs text-ink-muted leading-relaxed">{prompt.goal}</p>
+          </div>
+
+          <pre
+            data-prompt-template={prompt.template}
+            id={`prompt-preview-${prompt.id}`}
+            class="flex-1 p-3.5 rounded-md bg-canvas border border-border text-xs font-mono text-ink leading-relaxed whitespace-pre-wrap overflow-auto max-h-60"
+          >{prompt.template}</pre>
+
+          <div class="pt-2 space-y-3">
+            <p class="text-xs text-ink-subtle leading-relaxed">{prompt.usageExample}</p>
+            <button
+              type="button"
+              data-copy-prompt={prompt.id}
+              class="w-full inline-flex items-center justify-center px-3.5 py-2 text-xs font-semibold text-ink bg-surface border border-border-strong rounded-md hover:bg-surface-subtle transition-colors whitespace-nowrap cursor-pointer"
+            >
+              Copiar prompt
+            </button>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- 04. PLAN DE 30 DÍAS -->
+  <section id="plan" class="max-w-7xl mx-auto px-6 py-16 scroll-mt-20 border-b border-border">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8">
+      <div class="space-y-2 max-w-2xl">
+        <h2 class="text-2xl sm:text-3xl font-bold text-ink">04. Plan de implementación de 30 días</h2>
+        <p class="text-sm text-ink-muted leading-relaxed">
+          Cuatro semanas de trabajo (5 sesiones por semana de 30 a 50 minutos). Diseñado para avanzar con constancia sin frenar la actividad diaria de tu empresa.
+        </p>
+      </div>
+      <div class="text-right shrink-0">
+        <div id="plan-progress-text" class="font-display text-xl font-bold text-ink tabular-nums">0 / 20 sesiones</div>
+        <div class="text-xs text-ink-subtle">Progreso guardado en tu navegador</div>
+      </div>
+    </div>
+
+    <div class="grid gap-6 md:grid-cols-2">
+      {thirtyDayPlan.map((week) => (
+        <div class="p-6 rounded-lg bg-surface border border-border space-y-4">
+          <div class="pb-4 border-b border-border space-y-1">
+            <h3 class="text-lg font-bold text-ink">{week.title}</h3>
+            <p class="text-xs text-ink-muted leading-relaxed">{week.objective}</p>
+          </div>
+
+          <div class="space-y-3">
+            {week.tasks.map((t) => (
+              <label class="flex items-start gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  data-plan-id={t.id}
+                  class="mt-1 w-4 h-4 accent-[#1e40af] rounded shrink-0 cursor-pointer"
+                />
+                <div class="text-sm leading-snug flex-1">
+                  <div class="flex items-baseline justify-between gap-2">
+                    <span class="font-semibold text-ink">{t.day}</span>
+                    <span class="font-mono text-xs text-ink-subtle tabular-nums shrink-0">{t.minutes} min</span>
+                  </div>
+                  <p class="text-xs text-ink-muted mt-0.5 leading-relaxed">{t.task}</p>
+                </div>
+              </label>
+            ))}
+          </div>
+
+          <div class="pt-4 border-t border-border text-xs text-ink-subtle">
+            <strong class="font-semibold text-ink">Resultado esperado:</strong> {week.outcome}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- 05. CUADERNO DE SEGUIMIENTO GEO -->
+  <section id="cuaderno" class="max-w-7xl mx-auto px-6 py-16 scroll-mt-20">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8">
+      <div class="space-y-2 max-w-2xl">
+        <h2 class="text-2xl sm:text-3xl font-bold text-ink">05. Cuaderno de seguimiento GEO</h2>
+        <p class="text-sm text-ink-muted leading-relaxed">
+          Registra las consultas que pruebas cada mes, qué fuentes cita cada asistente y qué cambios has aplicado. Los datos se guardan solo en este navegador; exporta a CSV para hacer copias.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-3 shrink-0">
+        <button
+          type="button"
+          id="export-csv-btn"
+          class="px-4 py-2 text-sm font-semibold text-white bg-accent rounded-md hover:bg-accent-hover transition-colors whitespace-nowrap cursor-pointer"
+        >
+          Exportar CSV
+        </button>
+        <button
+          type="button"
+          id="reset-tracker-btn"
+          class="px-4 py-2 text-sm font-medium text-ink bg-surface border border-border-strong rounded-md hover:bg-surface-subtle transition-colors whitespace-nowrap cursor-pointer"
+        >
+          Restaurar ejemplos
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+      <div class="p-4 rounded-lg bg-surface border border-border">
+        <div class="text-xs text-ink-subtle">Comprobaciones</div>
+        <div id="stat-total" class="font-display text-2xl font-bold text-ink tabular-nums mt-1">0</div>
+      </div>
+      <div class="p-4 rounded-lg bg-surface border border-border">
+        <div class="text-xs text-ink-subtle">Aparición Sí / Parcial</div>
+        <div id="stat-appears" class="font-display text-2xl font-bold text-ink tabular-nums mt-1">0</div>
+      </div>
+      <div class="p-4 rounded-lg bg-surface border border-border">
+        <div class="text-xs text-ink-subtle">Citaciones con enlace</div>
+        <div id="stat-citations" class="font-display text-2xl font-bold text-ink tabular-nums mt-1">0</div>
+      </div>
+      <div class="p-4 rounded-lg bg-surface border border-border">
+        <div class="text-xs text-ink-subtle">Datos con error</div>
+        <div id="stat-errors" class="font-display text-2xl font-bold text-ink tabular-nums mt-1">0</div>
+      </div>
+    </div>
+
+    <form id="tracker-form" class="p-6 rounded-lg bg-surface border border-border mb-8 space-y-4">
+      <h3 class="text-base font-bold text-ink font-sans">Añadir nueva comprobación</h3>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <label for="tr-date" class="block text-xs font-semibold text-ink mb-1">Fecha</label>
+          <input id="tr-date" type="date" required class="w-full px-3 py-2 text-sm bg-canvas border border-border-strong rounded-md text-ink" />
+        </div>
+        <div>
+          <label for="tr-platform" class="block text-xs font-semibold text-ink mb-1">Plataforma</label>
+          <select id="tr-platform" class="w-full px-3 py-2 text-sm bg-canvas border border-border-strong rounded-md text-ink">
+            <option>ChatGPT</option>
+            <option>Gemini</option>
+            <option>Perplexity</option>
+            <option>Google AI Overviews</option>
+          </select>
+        </div>
+        <div>
+          <label for="tr-appears" class="block text-xs font-semibold text-ink mb-1">¿Aparece tu empresa?</label>
+          <select id="tr-appears" class="w-full px-3 py-2 text-sm bg-canvas border border-border-strong rounded-md text-ink">
+            <option>Sí</option>
+            <option>Parcial</option>
+            <option>No</option>
+          </select>
+        </div>
+        <div>
+          <label for="tr-accuracy" class="block text-xs font-semibold text-ink mb-1">Exactitud de datos</label>
+          <select id="tr-accuracy" class="w-full px-3 py-2 text-sm bg-canvas border border-border-strong rounded-md text-ink">
+            <option>Correcto</option>
+            <option>Incompleto</option>
+            <option>Error de datos</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="lg:col-span-2">
+          <label for="tr-query" class="block text-xs font-semibold text-ink mb-1">Consulta utilizada</label>
+          <input id="tr-query" type="text" required placeholder="Ej. clínica dental en Ruzafa Valencia implantes" class="w-full px-3 py-2 text-sm bg-canvas border border-border-strong rounded-md text-ink" />
+        </div>
+        <div>
+          <label for="tr-mention" class="block text-xs font-semibold text-ink mb-1">Tipo de mención</label>
+          <select id="tr-mention" class="w-full px-3 py-2 text-sm bg-canvas border border-border-strong rounded-md text-ink">
+            <option>Citación con enlace</option>
+            <option>Solo mención</option>
+            <option>Ninguna</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-3">
+        <div>
+          <label for="tr-sources" class="block text-xs font-semibold text-ink mb-1">Fuentes citadas</label>
+          <input id="tr-sources" type="text" placeholder="Ej. Web propia, Doctoralia" class="w-full px-3 py-2 text-sm bg-canvas border border-border-strong rounded-md text-ink" />
+        </div>
+        <div>
+          <label for="tr-changes" class="block text-xs font-semibold text-ink mb-1">Cambios realizados</label>
+          <input id="tr-changes" type="text" placeholder="Ej. Actualizada página de servicio" class="w-full px-3 py-2 text-sm bg-canvas border border-border-strong rounded-md text-ink" />
+        </div>
+        <div>
+          <label for="tr-notes" class="block text-xs font-semibold text-ink mb-1">Observaciones</label>
+          <input id="tr-notes" type="text" placeholder="Ej. Revisar el próximo mes" class="w-full px-3 py-2 text-sm bg-canvas border border-border-strong rounded-md text-ink" />
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-4 pt-1">
+        <button
+          type="submit"
+          class="px-5 py-2 text-sm font-semibold text-white bg-accent rounded-md hover:bg-accent-hover transition-colors whitespace-nowrap cursor-pointer"
+        >
+          Guardar fila en el cuaderno
+        </button>
+        <span id="tracker-feedback" class="text-xs text-success font-medium hidden">Fila añadida al cuaderno.</span>
+      </div>
+    </form>
+
+    <div class="border border-border rounded-lg overflow-hidden bg-surface">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm min-w-[820px]">
+          <thead class="bg-surface-subtle border-b border-border text-xs font-semibold text-ink-muted">
+            <tr>
+              <th class="p-3.5">Fecha</th>
+              <th class="p-3.5">Plataforma</th>
+              <th class="p-3.5">Consulta</th>
+              <th class="p-3.5">Aparición</th>
+              <th class="p-3.5">Exactitud</th>
+              <th class="p-3.5">Mención / Cita</th>
+              <th class="p-3.5">Fuentes / Cambios</th>
+              <th class="p-3.5 text-right">Acción</th>
+            </tr>
+          </thead>
+          <tbody id="tracker-tbody" class="divide-y divide-border"></tbody>
+        </table>
+      </div>
+      <div id="tracker-empty" class="hidden p-8 text-center text-sm text-ink-muted">
+        No hay comprobaciones registradas. Añade tu primera consulta arriba o pulsa «Restaurar ejemplos».
+      </div>
+    </div>
+  </section>
+
+  <script is:inline define:vars={{ auditChecklist, citablePageBlocks, initialTrackerEntries }}>
+    function readJSON(key, fallback) {
+      try {
+        const val = JSON.parse(localStorage.getItem(key) || 'null');
+        return val ?? fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function writeJSON(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch {}
+    }
+
+    function downloadTextFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // 1. AUDIT CHECKLIST
+    const AUDIT_KEY = 'webgae_geo_audit_done';
+    const auditDone = new Set(readJSON(AUDIT_KEY, []));
+
+    function updateAuditUI() {
+      const count = auditDone.size;
+      const total = auditChecklist.length;
+      const pct = Math.round((count / total) * 100);
+      document.getElementById('audit-progress-text').textContent = `${count} / ${total} completadas`;
+      document.getElementById('audit-progress-bar').style.width = `${pct}%`;
+    }
+
+    document.querySelectorAll('[data-audit-id]').forEach((cb) => {
+      const id = cb.getAttribute('data-audit-id');
+      cb.checked = auditDone.has(id);
+      cb.addEventListener('change', () => {
+        if (cb.checked) auditDone.add(id);
+        else auditDone.delete(id);
+        writeJSON(AUDIT_KEY, Array.from(auditDone));
+        updateAuditUI();
+      });
+    });
+    updateAuditUI();
+
+    document.getElementById('export-audit-btn')?.addEventListener('click', () => {
+      const lines = [
+        '# Resumen de Auditoría GEO — Webgae.com',
+        `Fecha: ${new Date().toISOString().slice(0, 10)}`,
+        `Progreso: ${auditDone.size} / ${auditChecklist.length}`,
+        '',
+        ...auditChecklist.map((item) => {
+          const mark = auditDone.has(item.id) ? 'x' : ' ';
+          return `- [${mark}] **${item.category}** (${item.priority}): ${item.check}`;
+        }),
+      ];
+      downloadTextFile('auditoria-geo-webgae-progreso.md', lines.join('\n'), 'text/markdown;charset=utf-8');
+    });
+
+    // 2. CITABLE PAGE TEMPLATE
+    let currentCitableSector = 'dental';
+    const citableTabs = document.querySelectorAll('[data-citable-tab]');
+    citableTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        currentCitableSector = tab.getAttribute('data-citable-tab');
+        citableTabs.forEach((t) => {
+          const active = t.getAttribute('data-citable-tab') === currentCitableSector;
+          t.setAttribute('aria-selected', String(active));
+          t.classList.toggle('bg-surface', active);
+          t.classList.toggle('text-ink', active);
+          t.classList.toggle('shadow-xs', active);
+          t.classList.toggle('text-ink-muted', !active);
+        });
+        document.querySelectorAll('[data-citable-example]').forEach((el) => {
+          el.classList.toggle('hidden', el.getAttribute('data-citable-example') !== currentCitableSector);
+        });
+      });
+    });
+
+    document.getElementById('copy-citable-btn')?.addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      const md = [
+        '# Plantilla de página citable — Webgae.com',
+        '',
+        ...citablePageBlocks.flatMap((b) => [
+          `## ${b.heading}`,
+          `_${b.instruction}_`,
+          '',
+          b.examples[currentCitableSector],
+          '',
+        ]),
+      ].join('\n');
+      const prev = btn.textContent;
+      try {
+        await navigator.clipboard.writeText(md);
+        btn.textContent = 'Plantilla copiada';
+      } catch {
+        downloadTextFile('plantilla-pagina-citable.md', md, 'text/markdown;charset=utf-8');
+        btn.textContent = 'Descargada (.md)';
+      }
+      setTimeout(() => { btn.textContent = prev; }, 1800);
+    });
+
+    // 3. PROMPT LIBRARY LIVE VARIABLES
+    const varEmpresa = document.getElementById('var-empresa');
+    const varCiudad = document.getElementById('var-ciudad');
+    const varServicio = document.getElementById('var-servicio');
+
+    function refreshPrompts() {
+      const empresa = varEmpresa.value.trim();
+      const ciudad = varCiudad.value.trim();
+      const servicio = varServicio.value.trim();
+      document.querySelectorAll('[data-prompt-template]').forEach((pre) => {
+        let txt = pre.getAttribute('data-prompt-template') || '';
+        if (empresa) txt = txt.replaceAll('[NOMBRE_EMPRESA]', empresa);
+        if (ciudad) txt = txt.replaceAll('[CIUDAD]', ciudad).replaceAll('[ZONA]', ciudad);
+        if (servicio) txt = txt.replaceAll('[SERVICIO]', servicio);
+        pre.textContent = txt;
+      });
+    }
+
+    [varEmpresa, varCiudad, varServicio].forEach((input) => input?.addEventListener('input', refreshPrompts));
+
+    document.querySelectorAll('[data-copy-prompt]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-copy-prompt');
+        const pre = document.getElementById(`prompt-preview-${id}`);
+        if (!pre) return;
+        const prev = btn.textContent;
+        try {
+          await navigator.clipboard.writeText(pre.textContent || '');
+          btn.textContent = 'Prompt copiado';
+        } catch {
+          btn.textContent = 'Selecciona y copia';
+        }
+        setTimeout(() => { btn.textContent = prev; }, 1800);
+      });
+    });
+
+    // 4. 30-DAY PLAN
+    const PLAN_KEY = 'webgae_geo_plan_done';
+    const planDone = new Set(readJSON(PLAN_KEY, []));
+    const totalPlanTasks = document.querySelectorAll('[data-plan-id]').length;
+
+    function updatePlanUI() {
+      document.getElementById('plan-progress-text').textContent = `${planDone.size} / ${totalPlanTasks} sesiones`;
+    }
+
+    document.querySelectorAll('[data-plan-id]').forEach((cb) => {
+      const id = cb.getAttribute('data-plan-id');
+      cb.checked = planDone.has(id);
+      cb.addEventListener('change', () => {
+        if (cb.checked) planDone.add(id);
+        else planDone.delete(id);
+        writeJSON(PLAN_KEY, Array.from(planDone));
+        updatePlanUI();
+      });
+    });
+    updatePlanUI();
+
+    // 5. GEO TRACKER NOTEBOOK
+    const TRACKER_KEY = 'webgae_geo_tracker_entries';
+    let entries = readJSON(TRACKER_KEY, null);
+    if (!Array.isArray(entries)) {
+      entries = [...initialTrackerEntries];
+      writeJSON(TRACKER_KEY, entries);
+    }
+
+    const dateInput = document.getElementById('tr-date');
+    if (dateInput && !dateInput.value) {
+      dateInput.value = new Date().toISOString().slice(0, 10);
+    }
+
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderTracker() {
+      const tbody = document.getElementById('tracker-tbody');
+      const emptyEl = document.getElementById('tracker-empty');
+      if (!tbody || !emptyEl) return;
+
+      document.getElementById('stat-total').textContent = String(entries.length);
+      document.getElementById('stat-appears').textContent = String(entries.filter((e) => e.appears === 'Sí' || e.appears === 'Parcial').length);
+      document.getElementById('stat-citations').textContent = String(entries.filter((e) => e.mentionType === 'Citación con enlace').length);
+      document.getElementById('stat-errors').textContent = String(entries.filter((e) => e.accuracy === 'Error de datos').length);
+
+      if (entries.length === 0) {
+        tbody.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      tbody.innerHTML = entries
+        .map(
+          (row) => `
+          <tr class="align-top hover:bg-canvas/60">
+            <td class="p-3.5 font-mono text-xs text-ink-subtle tabular-nums whitespace-nowrap">${escapeHTML(row.date)}</td>
+            <td class="p-3.5 text-xs font-medium text-ink whitespace-nowrap">${escapeHTML(row.platform)}</td>
+            <td class="p-3.5 text-xs text-ink max-w-[240px]">${escapeHTML(row.query)}</td>
+            <td class="p-3.5 text-xs font-medium ${row.appears === 'Sí' ? 'text-success' : row.appears === 'Parcial' ? 'text-warning' : 'text-ink-subtle'} whitespace-nowrap">${escapeHTML(row.appears)}</td>
+            <td class="p-3.5 text-xs ${row.accuracy === 'Error de datos' ? 'text-danger font-semibold' : 'text-ink-muted'} whitespace-nowrap">${escapeHTML(row.accuracy)}</td>
+            <td class="p-3.5 text-xs text-ink-muted whitespace-nowrap">${escapeHTML(row.mentionType)}</td>
+            <td class="p-3.5 text-xs text-ink-muted max-w-[220px]">
+              ${row.sources ? `<div><strong class="text-ink font-medium">Fuentes:</strong> ${escapeHTML(row.sources)}</div>` : ''}
+              ${row.changesMade ? `<div class="mt-0.5"><strong class="text-ink font-medium">Cambio:</strong> ${escapeHTML(row.changesMade)}</div>` : ''}
+              ${row.notes ? `<div class="mt-0.5 text-ink-subtle">${escapeHTML(row.notes)}</div>` : ''}
+            </td>
+            <td class="p-3.5 text-right whitespace-nowrap">
+              <button type="button" data-del-row="${escapeHTML(row.id)}" class="text-xs text-ink-subtle hover:text-danger transition-colors cursor-pointer">
+                Eliminar
+              </button>
+            </td>
+          </tr>`
+        )
+        .join('');
+
+      tbody.querySelectorAll('[data-del-row]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-del-row');
+          entries = entries.filter((item) => item.id !== id);
+          writeJSON(TRACKER_KEY, entries);
+          renderTracker();
+        });
+      });
+    }
+
+    document.getElementById('tracker-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const entry = {
+        id: 'row-' + Date.now(),
+        date: document.getElementById('tr-date').value,
+        platform: document.getElementById('tr-platform').value,
+        appears: document.getElementById('tr-appears').value,
+        accuracy: document.getElementById('tr-accuracy').value,
+        mentionType: document.getElementById('tr-mention').value,
+        query: document.getElementById('tr-query').value.trim(),
+        sources: document.getElementById('tr-sources').value.trim(),
+        changesMade: document.getElementById('tr-changes').value.trim(),
+        notes: document.getElementById('tr-notes').value.trim(),
+      };
+      if (!entry.query) return;
+      entries.unshift(entry);
+      writeJSON(TRACKER_KEY, entries);
+      renderTracker();
+      document.getElementById('tr-query').value = '';
+      document.getElementById('tr-sources').value = '';
+      document.getElementById('tr-changes').value = '';
+      document.getElementById('tr-notes').value = '';
+      const fb = document.getElementById('tracker-feedback');
+      fb.classList.remove('hidden');
+      setTimeout(() => fb.classList.add('hidden'), 2000);
+    });
+
+    document.getElementById('reset-tracker-btn')?.addEventListener('click', () => {
+      entries = [...initialTrackerEntries];
+      writeJSON(TRACKER_KEY, entries);
+      renderTracker();
+    });
+
+    document.getElementById('export-csv-btn')?.addEventListener('click', () => {
+      const headers = ['Fecha', 'Plataforma', 'Consulta', 'Aparición', 'Exactitud', 'Mención', 'Fuentes', 'Cambios', 'Notas'];
+      const escCSV = (v) => `"${String(v || '').replace(/"/g, '""')}"`;
+      const rows = entries.map((r) =>
+        [r.date, r.platform, r.query, r.appears, r.accuracy, r.mentionType, r.sources, r.changesMade, r.notes]
+          .map(escCSV)
+          .join(',')
+      );
+      downloadTextFile('cuaderno-geo-webgae.csv', '\uFEFF' + [headers.map(escCSV).join(','), ...rows].join('\n'), 'text/csv;charset=utf-8');
+    });
+
+    renderTracker();
+  </script>
+</BaseLayout>

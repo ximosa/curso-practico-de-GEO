@@ -1,0 +1,288 @@
+---
+import '../styles/global.css';
+import { withBase, getCanonicalUrl, externalLinkProps } from '../utils/url';
+import heroImg from '../assets/images/hero_webgae_geo_1798483225625.jpg';
+
+interface Props {
+  title: string;
+  description?: string;
+  activePath?: string;
+  ogType?: 'website' | 'article';
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = 'Curso práctico y gratuito de GEO para pymes y autónomos de Webgae.com. Aprende a preparar tu web y tu presencia local para ChatGPT, Gemini, Perplexity y Google AI Overviews.',
+  activePath = '/',
+  ogType = 'website',
+  jsonLd,
+  noindex = false,
+} = Astro.props;
+
+const canonicalUrl = getCanonicalUrl(Astro.site, Astro.url.pathname);
+const ogImageUrl = getCanonicalUrl(Astro.site, heroImg.src);
+
+const navLinks = [
+  { href: '/#programa', label: 'Programa', match: '/modulos' },
+  { href: '/#casos', label: 'Casos reales', match: '/casos' },
+  { href: '/recursos/', label: 'Recursos', match: '/recursos' },
+  { href: '/fuentes/', label: 'Fuentes', match: '/fuentes' },
+];
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <link rel="icon" href={withBase('/favicon.ico')} />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={canonicalUrl} />
+
+    <!-- Open Graph -->
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content="Webgae — Curso de GEO para pymes" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:image" content={ogImageUrl} />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    {jsonLd && (
+      <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    )}
+
+    <!-- Theme initialization before first paint -->
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('webgae_geo_theme');
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (saved === 'dark' || (!saved && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="min-h-screen flex flex-col bg-canvas text-ink transition-colors duration-150">
+    <a href="#contenido-principal" class="skip-link">Saltar al contenido principal</a>
+
+    <header class="sticky top-0 z-40 bg-surface/95 backdrop-blur-sm border-b border-border no-print">
+      <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-8">
+        <!-- Zone 1: Single-element brand wordmark -->
+        <a
+          href={withBase('/')}
+          class="font-display text-xl font-bold tracking-tight text-ink whitespace-nowrap shrink-0 hover:text-accent transition-colors"
+        >
+          Webgae
+        </a>
+
+        <!-- Zone 2: Concise single-line navigation -->
+        <nav aria-label="Navegación principal" class="hidden md:flex items-center gap-7 text-sm font-medium text-ink-muted">
+          {navLinks.map((link) => {
+            const isActive = activePath.startsWith(link.match);
+            return (
+              <a
+                href={withBase(link.href)}
+                aria-current={isActive ? 'page' : undefined}
+                class={`whitespace-nowrap shrink-0 transition-colors hover:text-ink underline-offset-8 ${
+                  isActive ? 'text-ink underline decoration-accent decoration-2' : 'hover:underline decoration-border-strong'
+                }`}
+              >
+                {link.label}
+              </a>
+            );
+          })}
+          <a
+            href="https://webgae.com/"
+            {...externalLinkProps}
+            class="whitespace-nowrap shrink-0 transition-colors hover:text-accent hover:underline decoration-border-strong underline-offset-8"
+          >
+            Webgae.com
+          </a>
+        </nav>
+
+        <!-- Zone 3: Theme switcher + primary CTA -->
+        <div class="flex items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            id="theme-toggle"
+            aria-label="Cambiar entre modo claro y oscuro"
+            title="Cambiar tema"
+            class="inline-flex items-center justify-center w-9 h-9 rounded-md border border-border text-ink-muted hover:text-ink hover:bg-surface-subtle transition-colors cursor-pointer shrink-0"
+          >
+            <svg class="w-4 h-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <svg class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+          </button>
+
+          <a
+            href={withBase('/modulos/modulo-1/')}
+            class="hidden sm:inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-white bg-accent rounded-md hover:bg-accent-hover transition-colors whitespace-nowrap shrink-0"
+          >
+            Empezar gratis
+          </a>
+
+          <button
+            type="button"
+            id="mobile-menu-toggle"
+            aria-expanded="false"
+            aria-controls="mobile-menu"
+            aria-label="Abrir menú de navegación"
+            class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-md border border-border text-ink hover:bg-surface-subtle transition-colors cursor-pointer"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="17" x2="20" y2="17"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile menu drawer -->
+      <div id="mobile-menu" class="hidden md:hidden border-t border-border bg-surface px-6 py-4">
+        <nav aria-label="Menú móvil" class="flex flex-col gap-1">
+          {navLinks.map((link) => (
+            <a
+              href={withBase(link.href)}
+              class="py-2.5 text-sm font-medium text-ink-muted hover:text-ink border-b border-border/60 last:border-b-0 mobile-nav-link"
+            >
+              {link.label}
+            </a>
+          ))}
+          <a
+            href="https://webgae.com/"
+            {...externalLinkProps}
+            class="py-2.5 text-sm font-medium text-accent hover:underline underline-offset-4 border-b border-border/60 mobile-nav-link"
+          >
+            Webgae.com
+          </a>
+          <a
+            href={withBase('/modulos/modulo-1/')}
+            class="mt-3 inline-flex items-center justify-center px-4 py-2.5 text-sm font-semibold text-white bg-accent rounded-md hover:bg-accent-hover transition-colors mobile-nav-link"
+          >
+            Empezar gratis
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="contenido-principal" class="flex-1">
+      <slot />
+    </main>
+
+    <footer class="border-t border-border bg-surface mt-20 no-print">
+      <div class="max-w-7xl mx-auto px-6 py-14 grid gap-10 md:grid-cols-12">
+        <div class="md:col-span-5 space-y-3">
+          <a href={withBase('/')} class="font-display text-lg font-bold tracking-tight text-ink">Webgae</a>
+          <p class="text-sm text-ink-muted leading-relaxed max-w-sm">
+            Curso desarrollado por <strong class="font-semibold text-ink">Webgae</strong>, agencia de desarrollo web y soluciones digitales en España. Formación práctica y gratuita en GEO y AEO para pymes y autónomos.
+          </p>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm pt-1">
+            <a href="https://webgae.com/" {...externalLinkProps} class="font-semibold text-accent hover:underline underline-offset-4">
+              webgae.com
+            </a>
+            <span class="text-ink-subtle" aria-hidden="true">·</span>
+            <a href="https://webgae.com/servicios" {...externalLinkProps} class="font-medium text-ink-muted hover:text-ink hover:underline underline-offset-4">
+              Servicios de Webgae
+            </a>
+          </div>
+          <p class="text-xs text-ink-subtle leading-relaxed max-w-sm pt-1">
+            Material de carácter exclusivamente formativo. No garantiza posiciones, menciones ni resultados concretos en ChatGPT, Gemini, Perplexity o Google AI Overviews.
+          </p>
+        </div>
+
+        <div class="md:col-span-3 space-y-3">
+          <h2 class="text-sm font-semibold text-ink font-sans">Curso</h2>
+          <ul class="space-y-2 text-sm text-ink-muted">
+            <li><a href={withBase('/#programa')} class="hover:text-ink transition-colors">Programa de 7 módulos</a></li>
+            <li><a href={withBase('/modulos/modulo-1/')} class="hover:text-ink transition-colors">Empezar por el Módulo 1</a></li>
+            <li><a href={withBase('/#casos')} class="hover:text-ink transition-colors">Casos reales de pymes</a></li>
+            <li><a href={withBase('/#faq')} class="hover:text-ink transition-colors">Preguntas frecuentes</a></li>
+          </ul>
+        </div>
+
+        <div class="md:col-span-4 space-y-3">
+          <h2 class="text-sm font-semibold text-ink font-sans">Recursos y documentación</h2>
+          <ul class="space-y-2 text-sm text-ink-muted">
+            <li><a href={withBase('/recursos/#descargas')} class="hover:text-ink transition-colors">Descargas del curso</a></li>
+            <li><a href={withBase('/recursos/#auditoria')} class="hover:text-ink transition-colors">Auditoría GEO (18 comprobaciones)</a></li>
+            <li><a href={withBase('/recursos/#plantilla')} class="hover:text-ink transition-colors">Plantilla de página citable</a></li>
+            <li><a href={withBase('/recursos/#prompts')} class="hover:text-ink transition-colors">Biblioteca de 9 prompts</a></li>
+            <li><a href={withBase('/recursos/#cuaderno')} class="hover:text-ink transition-colors">Cuaderno de seguimiento GEO</a></li>
+            <li><a href={withBase('/fuentes/')} class="hover:text-ink transition-colors">Fuentes oficiales y riesgos</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="border-t border-border">
+        <div class="max-w-7xl mx-auto px-6 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-ink-subtle">
+          <span>© 2026 Webgae.com. Todos los derechos reservados.</span>
+          <span>Academia estática · El progreso se guarda solo en tu navegador</span>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      // Mobile menu
+      const toggle = document.getElementById('mobile-menu-toggle');
+      const menu = document.getElementById('mobile-menu');
+      if (toggle && menu) {
+        toggle.addEventListener('click', () => {
+          const isOpen = !menu.classList.contains('hidden');
+          menu.classList.toggle('hidden', isOpen);
+          toggle.setAttribute('aria-expanded', String(!isOpen));
+        });
+        menu.querySelectorAll('.mobile-nav-link').forEach((link) => {
+          link.addEventListener('click', () => {
+            menu.classList.add('hidden');
+            toggle.setAttribute('aria-expanded', 'false');
+          });
+        });
+      }
+
+      // Theme switcher
+      const themeToggle = document.getElementById('theme-toggle');
+      if (themeToggle) {
+        themeToggle.addEventListener('click', () => {
+          const isDark = document.documentElement.classList.toggle('dark');
+          try {
+            localStorage.setItem('webgae_geo_theme', isDark ? 'dark' : 'light');
+          } catch {}
+        });
+      }
+    </script>
+  </body>
+</html>
